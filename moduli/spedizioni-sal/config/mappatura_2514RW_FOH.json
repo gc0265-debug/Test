@@ -1,0 +1,14 @@
+{
+  "commessa": "2514RW",
+  "descrizione": "Offerta 2514RWQ01_R03 per fatturazione - FOH. Tutte le sezioni dell'offerta FOH appartengono a WP1 FOH.",
+  "wp_predefinito": "WP1 FOH",
+  "sezioni": {
+    "WELLNESS LE1 - PIANO B1": {"wp": "WP1 FOH", "piano": "B1"},
+    "GF_arrival - PIANO GF": {"wp": "WP1 FOH", "piano": "GF"},
+    "EVENT ROOM_RESTROOM - PIANO L1": {"wp": "WP1 FOH", "piano": "L1"},
+    "EVENT ROOM_RESTROOM - PIANO L2": {"wp": "WP1 FOH", "piano": "L2"},
+    "ROOFTOP BAR - PIANO L5": {"wp": "WP1 FOH", "piano": "L5"},
+    "WELLNESS LE2 - PIANO L6": {"wp": "WP1 FOH", "piano": "L6"}
+  },
+  "zone": {}
+}
