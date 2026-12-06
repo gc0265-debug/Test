@@ -462,13 +462,15 @@ async function importaPacking(file){
     {k:'data',label:'Data',tipo:'date',v:oggi()},{k:'ddt',label:'DDT n.'}],'Importa',
     `Riga di intestazione rilevata: ${hi+1}. Le righe vengono abbinate per codice; se un codice esiste in più aree serve la colonna area, altrimenti resta da abbinare.`);
   if(!v)return;
-  const sp={id:uid(),numero:+v.numero,data:v.data,ddt:v.ddt,packing:file.name};const nonAbb=[];let ok=0;
+  const prima=c.righeSped.length;c.righeSped=c.righeSped.filter(x=>!(x.fonte?.tipo==='packing'&&x.fonte?.file===file.name));const sostituite=prima-c.righeSped.length;
+  let sp=c.spedizioni.find(x=>x.numero===+v.numero);const nuova=!sp;if(!sp)sp={id:uid(),numero:+v.numero};Object.assign(sp,{data:v.data||sp.data,ddt:v.ddt||sp.ddt,packing:file.name});const nonAbb=[];let ok=0;
   rows.slice(hi+1).forEach((r,i)=>{const cod=String(r[+v.codice]??'').trim();const q=num(r[+v.qta]);if(!cod||q==null)return;
     let cand=c.righe.filter(x=>x.codice.toUpperCase()===cod.toUpperCase());
     if(cand.length>1&&v.area!==''){const a=String(r[+v.area]??'').toLowerCase();cand=cand.filter(x=>percorso(x.area).toLowerCase().includes(a))}
     if(cand.length===1){c.righeSped.push({id:uid(),sped:sp.id,riga:cand[0].id,qta:q,modo:'pieno',valore:q*(cand[0].pu||0),fonte:{tipo:'packing',file:file.name,riga:hi+2+i}});ok++}
     else nonAbb.push(`riga ${hi+2+i}: ${cod} (${cand.length?'più aree possibili':'codice non in offerta'})`)});
-  c.spedizioni.push(sp);UI.spedSel=sp.id;save();vSpedizioni();
+  if(nuova)c.spedizioni.push(sp);UI.spedSel=sp.id;save();vSpedizioni();
+  if(sostituite)toast(`File già importato: sostituite ${sostituite} righe precedenti`);
   if(nonAbb.length)chiedi('Righe non abbinate',[],'Ho capito',`${ok} righe importate. ${nonAbb.length} da abbinare a mano (aggiungi riga nella spedizione):<br>${nonAbb.slice(0,40).map(esc).join('<br>')}${nonAbb.length>40?'<br>…':''}`);
   else toast(`${ok} righe importate nella spedizione ${sp.numero}`)}
 
@@ -480,6 +482,7 @@ async function importaNormalizzato(file,rows,H){
   const stati={};righe.forEach(r=>{const k=String(r[ix.st]??'').trim()||'(vuoto)';stati[k]=(stati[k]||0)+1});
   const v=await chiedi(`Importa ${file.name}`,[],'Importa',`File righe spedite normalizzato: ${righe.length} righe. Stato: ${Object.entries(stati).map(([k,n])=>esc(k)+' '+n).join(', ')}.<br>Entrano nel SAL solo le righe <b>riconciliata</b>, abbinate alla riga d'offerta per sezione e codice (e numero di riga Excel, se coincide). Le altre vengono elencate.`);
   if(!v)return;
+  const prima=c.righeSped.length;c.righeSped=c.righeSped.filter(x=>!(x.fonte?.tipo==='packing'&&x.fonte?.file===file.name));const sostituite=prima-c.righeSped.length;
   const spMap=new Map();const scarti=[];let ok=0;
   righe.forEach((r,i)=>{const n=i+2;const stato=String(r[ix.st]??'').trim().toLowerCase();const cod=String(r[ix.cod]).trim();
     if(stato!=='riconciliata'){scarti.push(`riga ${n}: ${cod} — ${stato||'senza stato'}`);return}
@@ -494,7 +497,7 @@ async function importaNormalizzato(file,rows,H){
     if(!spMap.has(key)){let o=c.spedizioni.find(x=>x.numero===ns);if(!o){o={id:uid(),numero:ns,data:''};c.spedizioni.push(o)}const d=String(r[ix.data]??'').trim();if(!o.data&&/^\d{4}-\d\d-\d\d$/.test(d))o.data=d;o.packing=o.packing||file.name;spMap.set(key,o)}
     c.righeSped.push({id:uid(),sped:spMap.get(key).id,riga:cand[0].id,qta:q,modo:'pieno',valore:q*(cand[0].pu||0),fonte:{tipo:'packing',file:file.name,riga:n,origine:ix.or>=0?String(r[ix.or]??''):''}});ok++});
   save();vSpedizioni();
-  chiedi('Importazione completata',[],'Chiudi',`${ok} righe importate in ${spMap.size} spedizioni.${scarti.length?`<br><br><b>${scarti.length} righe non importate o da verificare:</b><br>${scarti.slice(0,50).map(esc).join('<br>')}${scarti.length>50?'<br>…':''}`:''}`)}
+  chiedi('Importazione completata',[],'Chiudi',`${ok} righe importate in ${spMap.size} spedizioni.${sostituite?` Il file era già stato importato: ${sostituite} righe precedenti sostituite, nessun doppio conteggio.`:''}${scarti.length?`<br><br><b>${scarti.length} righe non importate o da verificare:</b><br>${scarti.slice(0,50).map(esc).join('<br>')}${scarti.length>50?'<br>…':''}`:''}`)}
 /* ---------- Importa offerta Excel ---------- */
 function parseOfferta(wb,nomeFile){
   const ws=wb.Sheets[wb.SheetNames[0]];
