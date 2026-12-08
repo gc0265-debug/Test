@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perimetro commessa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* VOICE: strumento di lavoro, asciutto, da ufficio tecnico di cantiere.
+   IDEA: un orario ferroviario svizzero del perimetro: righe, numeri appesi, una sola nota rossa.
+   PICTURE: il key plan del piano con le zone colorate per avanzamento SAL.
+   COLOUR and TYPE: bianco, nero, rosso segnale #e4002b, un grigio; Archivo largo per titoli e cifre.
+   LAYOUT: barra di schede in alto, contenuto a filo sinistro, tabelle piene, numeri a destra. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b;--ok:light-dark(#111,#eee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,40px)}h2{font-size:24px}h3{font-size:17px}
+header{border-top:8px solid var(--ink);padding:18px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+header .sub{color:var(--mut);font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:0;padding:0 max(4vw,16px);border-bottom:2px solid var(--ink);margin-top:14px;overflow-x:auto}
+nav button{border:0;background:none;font:600 15px Archivo,sans-serif;padding:12px 14px;min-height:44px;color:var(--mut);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+main{padding:22px max(4vw,16px) 60px;max-width:1500px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+input,select,textarea,button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg)}
+input,select,textarea{border:1px solid var(--line);border-radius:3px;padding:8px 9px;min-height:40px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+button.b{border:2px solid var(--ink);background:var(--bg);padding:7px 14px;min-height:40px;font-weight:700;cursor:pointer;border-radius:3px}
+button.b.p{background:var(--ink);color:var(--bg)}button.b.r{border-color:var(--red);color:var(--red)}
+button.b:disabled{opacity:.4;cursor:default}
+button.l{border:0;background:none;color:var(--red);cursor:pointer;padding:4px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:7px 6px;white-space:nowrap;position:sticky;top:0;background:var(--bg)}
+td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sel td{background:var(--soft)}
+.scroll{overflow:auto;max-height:70vh;border-top:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:2px solid var(--ink);margin:6px 0 22px}
+.kpi{padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+.kpi b{display:block;font-size:clamp(24px,3vw,34px);font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.bar{height:10px;background:var(--soft);position:relative;min-width:80px}.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.bar i.over{background:var(--red)}
+.warn{border-left:4px solid var(--red);padding:8px 12px;background:var(--soft);margin:10px 0;font-size:14px}
+.warn ul{margin:4px 0 0;padding-left:18px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);padding:1px 6px;border-radius:10px;white-space:nowrap}
+.tag.r{border-color:var(--red);color:var(--red)}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.tree ul{list-style:none;margin:0;padding-left:16px;border-left:1px solid var(--line)}
+.tree>ul{padding-left:0;border:0}
+.tree li{margin:2px 0}
+.tree .node{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:3px 0}
+.tree .lv{font-size:11px;color:var(--mut);width:64px;flex:none}
+.kp{position:relative;border:1px solid var(--line);background:var(--soft);user-select:none;touch-action:none;max-width:100%;display:inline-block}
+.kp img{display:block;max-width:100%;height:auto}
+.kp .z{position:absolute;border:2px solid var(--ink);background:rgba(228,0,43,.08);font-size:12px;font-weight:700;padding:2px 4px;cursor:pointer;overflow:hidden}
+.kp .z.on{border-color:var(--red);border-width:3px}
+.kp .draft{position:absolute;border:2px dashed var(--red)}
+dialog{border:2px solid var(--ink);border-radius:4px;padding:20px;max-width:min(640px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;font-weight:600;z-index:9;display:none;max-width:90vw}
+.empty{padding:30px 0;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}}
+@media print{nav,.noprint,header .row{display:none}.scroll{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="titolo">Perimetro commessa</h1>
+    <div class="sub" id="sottotitolo">Perimetro, key plan e SAL sul materiale spedito</div>
+  </div>
+  <div class="row noprint" style="margin:0">
+    <label class="f">Commessa<select id="selCommessa"></select></label>
+    <button class="b" id="btnNuovaCommessa">Nuova commessa</button>
+  </div>
+</header>
+<nav id="tabs" role="tablist">
+  <button data-t="sal" aria-selected="true">SAL</button>
+  <button data-t="perimetro">Perimetro</button>
+  <button data-t="struttura">Struttura</button>
+  <button data-t="keyplan">Key plan</button>
+  <button data-t="spedizioni">Spedizioni</button>
+  <button data-t="dati">Importa e salva</button>
+</nav>
+<main id="main"><p class="empty">Caricamento…</p></main>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script>
+if(!window.XLSX){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>')}
+</script>
+<script>
+{
+/* ================== costanti di dominio ================== */
+const CATEGORIE=[
+  'Rivestimenti pareti','Rivestimenti porte','Rivestimenti soffitti','Rivestimenti pavimenti',
+  'Arredi a parete','Bagni','Corridoi','Free standing','Imbottiti','Illuminazione'];
+const LIVELLI=['piano','area','stanza','sottozona'];
+const NOME_LIV={piano:'Piano',area:'Area',stanza:'Stanza',sottozona:'Sotto-zona'};
+const WP_2514RW=[
+  {codice:'WP1',nome:'FOH'},{codice:'WP2',nome:'CORRIDOI'},{codice:'WP3',nome:'SUITE'},
+  {codice:'WP4',nome:'SCALA B'},{codice:'WP5',nome:'20 room'},{codice:'WP5.1',nome:'Variante Room',padre:'WP5'}];
+
+/* ================== stato e persistenza (IndexedDB, fallback memoria) ================== */
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+let DB={commesse:[],attiva:null};
+let UI={tab:'sal',filtri:{},sel:new Set(),kpPiano:null,kpZona:null,kpLivello:'stanza',spedSel:null};
+const idb=(()=>{let p;function open(){if(p)return p;p=new Promise((res,rej)=>{try{const r=indexedDB.open('perimetro-commessa',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return p}
+  return{async get(k){const d=await open();return new Promise((res,rej)=>{const t=d.transaction('s').objectStore('s').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})},
+  async set(k,v){const d=await open();return new Promise((res,rej)=>{const t=d.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}}})();
+let saveTimer,persistOK=true;
+function save(){clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await idb.set('db',DB);persistOK=true}catch(e){persistOK=false;toast('Attenzione: salvataggio nel browser non riuscito. Esporta il file JSON.')}},300)}
+const C=()=>DB.commesse.find(c=>c.id===DB.attiva);
+
+function nuovaCommessa(codice,nome,cliente,tipo){
+  const c={id:uid(),codice,nome,cliente,tipo,wps:[],luoghi:[],righe:[],allocazioni:[],spedizioni:[],righeSped:[],importazioni:[],creata:new Date().toISOString()};
+  if(codice==='2514RW'){const map={};WP_2514RW.forEach(w=>{const o={id:uid(),codice:w.codice,nome:w.nome,padre:null};map[w.codice]=o.id;c.wps.push(o)});
+    c.wps.forEach((w,i)=>{if(WP_2514RW[i].padre)w.padre=map[WP_2514RW[i].padre]})}
+  DB.commesse.push(c);DB.attiva=c.id;save();return c}
+
+/* ================== utilità ================== */
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const nf2=new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf0=new Intl.NumberFormat('it-IT',{maximumFractionDigits:0});
+const eur=v=>'€ '+nf2.format(v||0);
+const eurK=v=>Math.abs(v)>=1e6?'€ '+nf2.format(v/1e6)+' M':'€ '+nf0.format(v||0);
+const qf=v=>v==null||v===''?'':nf2.format(v);
+const pct=v=>isFinite(v)?nf0.format(v*100)+'%':'–';
+const num=v=>{if(v==null||v==='')return null;if(typeof v==='number')return v;const s=String(v).trim().replace(/\s/g,'');const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:null};
+const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dataIt=s=>{if(!s)return'';const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return m?`${m[3]}/${m[2]}/${m[1]}`:s};
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3800)}
+function download(nome,contenuto,tipo){const b=new Blob([contenuto],{type:tipo});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csv(righe){return '﻿'+righe.map(r=>r.map(v=>{const s=typeof v==='number'?String(v).replace('.',','):String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\r\n')}
+
+/* dialog generico: campi -> Promise(valori|null) */
+function chiedi(titolo,campi,okTxt='Conferma',testo=''){
+  const d=document.getElementById('dlg'),f=document.getElementById('dlgForm');
+  f.innerHTML=`<h2>${esc(titolo)}</h2>${testo?`<p class="small">${testo}</p>`:''}`+campi.map(c=>c.tipo==='select'
+    ?`<label class="f" style="margin:8px 0">${esc(c.label)}<select name="${c.k}">${c.opz.map(o=>`<option value="${esc(o.v)}" ${o.v===c.v?'selected':''}>${esc(o.t)}</option>`).join('')}</select></label>`
+    :`<label class="f" style="margin:8px 0">${esc(c.label)}<input name="${c.k}" type="${c.tipo||'text'}" value="${esc(c.v??'')}" ${c.step?`step="${c.step}"`:''} ${c.req?'required':''}></label>`).join('')+
+    `<div class="row" style="justify-content:end;margin-top:16px"><button class="b" value="no" formnovalidate>Annulla</button><button class="b p" value="ok">${esc(okTxt)}</button></div>`;
+  return new Promise(res=>{d.onclose=()=>{if(d.returnValue!=='ok')return res(null);const o={};campi.forEach(c=>o[c.k]=f.elements[c.k].value);res(o)};d.returnValue='';d.showModal()})}
+const conferma=(titolo,testo,ok='Conferma')=>chiedi(titolo,[],ok,testo).then(v=>!!v);
+
+/* ================== modello: luoghi, wp, calcoli ================== */
+const L=id=>C().luoghi.find(l=>l.id===id);
+const figli=(padre,liv)=>C().luoghi.filter(l=>l.padre===padre&&(!liv||l.livello===liv)).sort((a,b)=>(a.ordine??0)-(b.ordine??0)||a.nome.localeCompare(b.nome,'it',{numeric:true}));
+function antenato(id,liv){let l=L(id);while(l&&l.livello!==liv)l=L(l.padre);return l}
+function percorso(id){const p=[];let l=L(id);while(l){p.unshift(l.nome);l=L(l.padre)}return p.join(' › ')}
+function discendenti(id){const out=[id];C().luoghi.filter(l=>l.padre===id).forEach(f=>out.push(...discendenti(f.id)));return out}
+function trovaOCrea(livello,nome,padre){const c=C();let l=c.luoghi.find(x=>x.livello===livello&&x.padre===padre&&x.nome.toLowerCase()===nome.toLowerCase());if(!l){l={id:uid(),livello,nome,padre,ordine:c.luoghi.length};c.luoghi.push(l)}return l}
+const W=id=>C().wps.find(w=>w.id===id);
+const wpNome=id=>{const w=W(id);return w?`${w.codice} ${w.nome}`:''};
+function wpDiArea(areaId){const a=L(areaId);return a?.wp||null}
+
+function tipoVoce(cod){const c=(cod||'').trim().toUpperCase();
+  if(/^J-\d/.test(c))return'Elemento a disegno';
+  const m=/^([A-Z]{2,4})-\d+([A-Z]*)$/.exec(c);
+  if(m){const suf=m[2];return'Finitura a misura'+(suf==='B'?' · battiscopa/zoccolo':suf==='C'?' · cornice':suf==='S'?' · soffitto':'')}
+  return'Elemento a corpo'}
+
+/* calcoli SAL per riga d'offerta */
+function statoRiga(r){
+  const rs=C().righeSped.filter(x=>x.riga===r.id);
+  const fis=rs.filter(x=>x.fonte?.tipo!=='offerta'&&x.modo!=='acconto');
+  const qs=fis.reduce((s,x)=>s+(x.qta||0),0);
+  const val=rs.filter(x=>x.fonte?.tipo==='offerta').reduce((s,x)=>s+(x.valore||0),0);
+  const off=(r.qta||0)*(r.pu||0);const vs=Math.min(qs,r.qta||0)*(r.pu||0);
+  return{qs,vs,val,off,pq:r.qta?qs/r.qta:0,ps:off?vs/off:0,pv:off?val/off:0,over:qs>(r.qta||0)+1e-6,n:rs.length,acconti:rs.filter(x=>x.modo==='acconto').length}}
+function aggrega(righe){let off=0,val=0,vs=0;righe.forEach(r=>{const s=statoRiga(r);off+=s.off;val+=s.val;vs+=s.vs});return{off,val,vs,pv:off?val/off:0,ps:off?vs/off:0}}
+/* quota di una riga allocata a un luogo (stanza/sottozona): proporzione delle quantità allocate */
+function quotaLuogo(luogoIds){const set=new Set(luogoIds);let off=0,val=0,qv=0;
+  C().allocazioni.filter(a=>set.has(a.luogo)).forEach(a=>{const r=C().righe.find(x=>x.id===a.riga);if(!r||!r.qta)return;const k=a.qta/r.qta;const s=statoRiga(r);off+=s.off*k;val+=s.val*k;qv+=s.vs*k});
+  return{off,val,pv:off?val/off:0,ps:off?qv/off:0}}
+const allocata=r=>C().allocazioni.filter(a=>a.riga===r.id).reduce((s,a)=>s+(a.qta||0),0);
+
+/* ================== render ================== */
+const main=document.getElementById('main');
+function render(){
+  const sel=document.getElementById('selCommessa');
+  sel.innerHTML=DB.commesse.map(c=>`<option value="${c.id}" ${c.id===DB.attiva?'selected':''}>${esc(c.codice)} · ${esc(c.nome)}</option>`).join('');
+  const c=C();
+  document.getElementById('titolo').textContent=c?`${c.codice} ${c.nome}`:'Perimetro commessa';
+  document.getElementById('sottotitolo').textContent=c?[c.cliente,c.tipo].filter(Boolean).join(' · ')||'Perimetro, key plan e SAL sul materiale spedito':'Crea una commessa per iniziare';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===UI.tab));
+  if(!c){main.innerHTML=`<p class="empty">Nessuna commessa. Usa “Nuova commessa”, oppure “Importa e salva” per caricare un file JSON esportato in precedenza.</p>`;return}
+  ({sal:vSal,perimetro:vPerimetro,struttura:vStruttura,keyplan:vKeyplan,spedizioni:vSpedizioni,dati:vDati})[UI.tab]();
+}
+
+/* ---------- SAL ---------- */
+function vSal(){
+  const c=C();
+  if(!c.righe.length){main.innerHTML=`<h2>Nessuna riga d'offerta</h2><p>Importa l'offerta Excel dalla scheda <b>Importa e salva</b>, oppure aggiungi le voci a mano in <b>Perimetro</b>.</p>`;return}
+  const tot=aggrega(c.righe);
+  const daAlloc=c.righe.filter(r=>Math.abs(allocata(r)-(r.qta||0))>1e-6).length;
+  const senzaCat=c.righe.filter(r=>!r.categoria).length;
+  const over=c.righe.filter(r=>statoRiga(r).over);
+  const gruppo=(chiave,etichetta)=>{const m=new Map();c.righe.forEach(r=>{const k=chiave(r)||'— non assegnato';if(!m.has(k))m.set(k,[]);m.get(k).push(r)});
+    return`<h3 style="margin-top:22px">${etichetta}</h3><div class="scroll" style="max-height:none"><table><thead><tr><th>${etichetta}</th><th class="n">Offerta</th><th class="n">Spedito (packing/DDT)</th><th style="width:22%">SAL spedito</th><th class="n">Maturato in offerta</th><th class="n">%</th></tr></thead><tbody>`+
+    [...m].sort((a,b)=>a[0].localeCompare(b[0],'it',{numeric:true})).map(([k,rr])=>{const a=aggrega(rr);return`<tr><td>${esc(k)}</td><td class="n">${eur(a.off)}</td><td class="n">${eur(a.vs)}</td><td><div class="bar" title="${pct(a.ps)}"><i style="width:${Math.min(100,a.ps*100)}%"></i></div><span class="small">${pct(a.ps)}</span></td><td class="n">${eur(a.val)}</td><td class="n">${pct(a.pv)}</td></tr>`}).join('')+`</tbody></table></div>`};
+  main.innerHTML=`<h2>Stato avanzamento sul materiale spedito</h2>
+  <p class="small mut"><b>SAL spedito</b> = quantità spedite da packing list / DDT (o inserite a mano), fino alla quantità d'offerta, × prezzo unitario, ÷ valore d'offerta. <b>Maturato in offerta</b> = valori delle colonne “Sped NN” del file d'offerta (quantità, quote 40/60% e acconti come registrati da GILI), mostrati solo a confronto.</p>
+  <div class="kpis">
+    <div class="kpi"><b>${eurK(tot.off)}</b><span>Valore d'offerta (${c.righe.length} righe)</span></div>
+    <div class="kpi"><b>${eurK(tot.vs)}</b><span>Spedito da packing list / DDT</span></div>
+    <div class="kpi"><b>${pct(tot.ps)}</b><span>SAL spedito</span></div>
+    <div class="kpi"><b>${eurK(tot.val)}</b><span>Maturato in offerta (${pct(tot.pv)}), a confronto</span></div>
+    <div class="kpi"><b>${c.spedizioni.length}</b><span>Spedizioni registrate</span></div>
+  </div>
+  ${(daAlloc||senzaCat||over.length)?`<div class="warn"><b>Da completare</b><ul>
+    ${senzaCat?`<li>${senzaCat} righe senza categoria</li>`:''}
+    ${daAlloc?`<li>${daAlloc} righe non (o non del tutto) allocate a stanza o sotto-zona: il SAL per stanza ne tiene conto solo per la parte allocata</li>`:''}
+    ${over.length?`<li class="r">${over.length} righe con quantità spedita (packing/DDT) superiore all'offerta: ${over.slice(0,6).map(r=>esc(r.codice)).join(', ')}${over.length>6?'…':''}</li>`:''}</ul></div>`:''}
+  <div class="row noprint"><button class="b" id="expSal">Esporta SAL per riga (CSV)</button><button class="b" id="stampa">Stampa</button></div>
+  ${gruppo(r=>wpNome(wpDiArea(r.area)),'Work Package')}
+  ${gruppo(r=>antenato(r.area,'piano')?.nome,'Piano')}
+  ${gruppo(r=>{const a=L(r.area);return a?`${antenato(a.id,'piano')?.nome||''} · ${a.nome}`:''},'Area')}
+  ${gruppo(r=>r.categoria,'Categoria')}`;
+  document.getElementById('expSal').onclick=()=>{const rows=[['WP','Piano','Area','Riga file','Codice','Descrizione','UM','Q.tà offerta','PU','Valore offerta','Q.tà spedita','Valore spedito','% SAL spedito','Maturato in offerta','% maturato','Categoria','Allocata']];
+    c.righe.forEach(r=>{const s=statoRiga(r);rows.push([wpNome(wpDiArea(r.area)),antenato(r.area,'piano')?.nome||'',L(r.area)?.nome||'',r.fonte?.riga||'',r.codice,r.descrizione,r.um,r.qta,r.pu,s.off,s.qs,s.vs,+(s.ps*100).toFixed(1),s.val,+(s.pv*100).toFixed(1),r.categoria||'',allocata(r)])});
+    download(`SAL_${c.codice}_${oggi()}.csv`,csv(rows),'text/csv')};
+  document.getElementById('stampa').onclick=()=>window.print();
+}
+
+/* ---------- Perimetro ---------- */
+function opzLuoghi(liv,vuoto='Tutti'){return`<option value="">${vuoto}</option>`+C().luoghi.filter(l=>l.livello===liv).map(l=>`<option value="${l.id}">${esc(percorso(l.id))}</option>`).join('')}
+function righeFiltrate(){const c=C(),f=UI.filtri;const q=(f.q||'').toLowerCase();
+  return c.righe.filter(r=>{
+    if(f.wp&&wpDiArea(r.area)!==f.wp)return false;
+    if(f.piano&&antenato(r.area,'piano')?.id!==f.piano)return false;
+    if(f.area&&r.area!==f.area)return false;
+    if(f.cat==='__none'&&r.categoria)return false;
+    if(f.cat&&f.cat!=='__none'&&r.categoria!==f.cat)return false;
+    if(f.luogo){const ids=new Set(discendenti(f.luogo));if(!c.allocazioni.some(a=>a.riga===r.id&&ids.has(a.luogo)))return false}
+    if(f.alloc==='no'&&Math.abs(allocata(r)-(r.qta||0))<1e-6)return false;
+    if(q&&!(r.codice+' '+r.descrizione+' '+(r.note||'')).toLowerCase().includes(q))return false;
+    return true})}
+function vPerimetro(){
+  const c=C(),f=UI.filtri,rr=righeFiltrate();
+  main.innerHTML=`<h2>Perimetro: righe d'offerta e allocazione</h2>
+  <div class="row noprint">
+    <label class="f">Cerca<input id="fq" value="${esc(f.q||'')}" placeholder="codice o descrizione"></label>
+    <label class="f">WP<select id="fwp"><option value="">Tutti</option>${c.wps.map(w=>`<option value="${w.id}">${esc(w.codice+' '+w.nome)}</option>`).join('')}</select></label>
+    <label class="f">Piano<select id="fpiano">${opzLuoghi('piano')}</select></label>
+    <label class="f">Area<select id="farea">${opzLuoghi('area')}</select></label>
+    <label class="f">Stanza / sotto-zona<select id="fluogo"><option value="">Tutte</option>${c.luoghi.filter(l=>l.livello==='stanza'||l.livello==='sottozona').map(l=>`<option value="${l.id}">${esc(percorso(l.id))}</option>`).join('')}</select></label>
+    <label class="f">Categoria<select id="fcat"><option value="">Tutte</option><option value="__none">— senza categoria</option>${CATEGORIE.map(k=>`<option>${k}</option>`).join('')}</select></label>
+    <label class="f">Allocazione<select id="falloc"><option value="">Tutte</option><option value="no">Da allocare</option></select></label>
+  </div>
+  <div class="row noprint">
+    <span class="small"><b>${UI.sel.size}</b> selezionate su ${rr.length} filtrate (${c.righe.length} totali)</span>
+    <select id="bCat"><option value="">Assegna categoria…</option>${CATEGORIE.map(k=>`<option>${k}</option>`).join('')}</select>
+    <select id="bLuogo"><option value="">Alloca tutta la quantità a…</option>${c.luoghi.filter(l=>l.livello==='stanza'||l.livello==='sottozona').map(l=>`<option value="${l.id}">${esc(percorso(l.id))}</option>`).join('')}</select>
+    <button class="b" id="bNuova">Nuova riga</button>
+    <button class="b" id="bExp">Esporta CSV</button>
+  </div>
+  <div class="scroll"><table><thead><tr><th><input type="checkbox" id="selAll" aria-label="Seleziona tutte"></th><th>Codice</th><th>Descrizione</th><th>Area</th><th>UM</th><th class="n">Q.tà</th><th class="n">PU</th><th class="n">Totale</th><th>Categoria</th><th>Allocazione</th><th class="n">Spedito</th></tr></thead><tbody>
+  ${rr.slice(0,600).map(r=>{const s=statoRiga(r),al=allocata(r),als=c.allocazioni.filter(a=>a.riga===r.id);
+    return`<tr data-id="${r.id}" class="${UI.sel.has(r.id)?'sel':''}"><td><input type="checkbox" class="ck" ${UI.sel.has(r.id)?'checked':''} aria-label="Seleziona ${esc(r.codice)}"></td>
+    <td><b>${esc(r.codice)}</b><br><span class="small mut">${esc(r.tipo||tipoVoce(r.codice))}</span></td>
+    <td style="min-width:260px">${esc(r.descrizione)}${r.note&&r.note.trim()!=='.'&&r.note.trim()!=='***'?`<br><span class="small mut">Nota: ${esc(r.note)}</span>`:''}</td>
+    <td class="small">${esc(percorso(r.area))}</td><td>${esc(r.um)}</td><td class="n">${qf(r.qta)}</td><td class="n">${qf(r.pu)}</td><td class="n">${qf(s.off)}</td>
+    <td><select class="cat" aria-label="Categoria"><option value="">—</option>${CATEGORIE.map(k=>`<option ${k===r.categoria?'selected':''}>${k}</option>`).join('')}</select></td>
+    <td class="small">${als.map(a=>`${esc(percorso(a.luogo).split(' › ').slice(2).join(' › '))}: ${qf(a.qta)} <button class="l del-al" data-a="${a.id}" aria-label="Rimuovi allocazione">×</button>`).join('<br>')}
+      ${Math.abs(al-(r.qta||0))>1e-6?`<br><span class="tag r">da allocare ${qf((r.qta||0)-al)}</span>`:''} <button class="l add-al">+ alloca</button></td>
+    <td class="n">${qf(s.qs)} <span class="small ${s.over?'tag r':'mut'}">${pct(s.pq)}</span>${s.val?`<br><span class="small mut">in offerta ${pct(s.pv)}</span>`:''}</td></tr>`}).join('')}
+  </tbody></table>${rr.length>600?`<p class="small mut">Mostrate le prime 600 righe: restringi i filtri.</p>`:''}${!rr.length?'<p class="empty">Nessuna riga con questi filtri.</p>':''}</div>`;
+  const set=(id,k)=>{const e=document.getElementById(id);e.value=f[k]||'';e.onchange=e.oninput=()=>{f[k]=e.value;if(id==='fq'){clearTimeout(set.t);set.t=setTimeout(()=>{vPerimetro();const n=document.getElementById('fq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)}else vPerimetro()}};
+  [['fq','q'],['fwp','wp'],['fpiano','piano'],['farea','area'],['fluogo','luogo'],['fcat','cat'],['falloc','alloc']].forEach(([a,b])=>set(a,b));
+  document.getElementById('selAll').onchange=e=>{rr.forEach(r=>e.target.checked?UI.sel.add(r.id):UI.sel.delete(r.id));vPerimetro()};
+  main.querySelectorAll('tr[data-id]').forEach(tr=>{const r=c.righe.find(x=>x.id===tr.dataset.id);
+    tr.querySelector('.ck').onchange=e=>{e.target.checked?UI.sel.add(r.id):UI.sel.delete(r.id);tr.classList.toggle('sel',e.target.checked);vPerimetro()};
+    tr.querySelector('.cat').onchange=e=>{r.categoria=e.target.value;save();
+      const stessi=c.righe.filter(x=>x!==r&&x.codice===r.codice&&x.categoria!==r.categoria);
+      if(stessi.length&&r.categoria)conferma('Stesso codice',`Ci sono altre ${stessi.length} righe con codice ${esc(r.codice)}. Assegno “${esc(r.categoria)}” anche a quelle?`,'Sì, a tutte').then(ok=>{if(ok){stessi.forEach(x=>x.categoria=r.categoria);save();vPerimetro()}})};
+    tr.querySelectorAll('.del-al').forEach(b=>b.onclick=()=>{c.allocazioni=c.allocazioni.filter(a=>a.id!==b.dataset.a);save();vPerimetro()});
+    tr.querySelector('.add-al').onclick=()=>allocaDialog(r)});
+  document.getElementById('bCat').onchange=e=>{if(!e.target.value)return;if(!UI.sel.size){toast('Seleziona prima le righe');e.target.value='';return}
+    c.righe.forEach(r=>{if(UI.sel.has(r.id))r.categoria=e.target.value});save();toast(`Categoria assegnata a ${UI.sel.size} righe`);vPerimetro()};
+  document.getElementById('bLuogo').onchange=e=>{const lid=e.target.value;if(!lid)return;if(!UI.sel.size){toast('Seleziona prima le righe');e.target.value='';return}
+    let n=0,skip=0;c.righe.forEach(r=>{if(!UI.sel.has(r.id))return;const area=antenato(lid,'area');if(area&&area.id!==r.area){skip++;return}
+      c.allocazioni=c.allocazioni.filter(a=>a.riga!==r.id);c.allocazioni.push({id:uid(),riga:r.id,luogo:lid,qta:r.qta||0});n++});
+    save();toast(`${n} righe allocate${skip?`, ${skip} saltate perché di un'altra area`:''}`);vPerimetro()};
+  document.getElementById('bNuova').onclick=nuovaRiga;
+  document.getElementById('bExp').onclick=()=>{const rows=[['WP','Piano','Area','Codice','Tipo','Descrizione','UM','Q.tà','PU','Totale','Categoria','Note','Allocazioni']];
+    rr.forEach(r=>rows.push([wpNome(wpDiArea(r.area)),antenato(r.area,'piano')?.nome||'',L(r.area)?.nome||'',r.codice,r.tipo||tipoVoce(r.codice),r.descrizione,r.um,r.qta,r.pu,(r.qta||0)*(r.pu||0),r.categoria||'',r.note||'',c.allocazioni.filter(a=>a.riga===r.id).map(a=>percorso(a.luogo)+': '+a.qta).join(' | ')]));
+    download(`Perimetro_${c.codice}_${oggi()}.csv`,csv(rows),'text/csv')};
+}
+async function allocaDialog(r){
+  const c=C();const cand=c.luoghi.filter(l=>(l.livello==='stanza'||l.livello==='sottozona')&&discendenti(r.area).includes(l.id));
+  if(!cand.length){toast(`Prima crea stanze o sotto-zone sotto ${percorso(r.area)} (scheda Struttura o Key plan)`);return}
+  const v=await chiedi(`Alloca ${r.codice}`,[{k:'luogo',label:'Stanza / sotto-zona',tipo:'select',opz:cand.map(l=>({v:l.id,t:percorso(l.id)})),v:cand[0].id},
+    {k:'qta',label:`Quantità (${r.um}) — da allocare ${qf((r.qta||0)-allocata(r))}`,tipo:'number',step:'any',v:+((r.qta||0)-allocata(r)).toFixed(4),req:true}],'Alloca');
+  if(!v)return;const q=num(v.qta);if(!(q>0))return toast('Quantità non valida');
+  if(allocata(r)+q>(r.qta||0)+1e-6)toast('Attenzione: allocato più della quantità d\'offerta');
+  c.allocazioni.push({id:uid(),riga:r.id,luogo:v.luogo,qta:q});save();render()}
+async function nuovaRiga(){
+  const c=C();const aree=c.luoghi.filter(l=>l.livello==='area');
+  if(!aree.length)return toast('Crea prima almeno un piano e un\'area nella scheda Struttura');
+  const v=await chiedi('Nuova riga d\'offerta',[{k:'area',label:'Area',tipo:'select',opz:aree.map(a=>({v:a.id,t:percorso(a.id)})),v:aree[0].id},
+    {k:'codice',label:'Codice',req:true},{k:'descrizione',label:'Descrizione'},{k:'um',label:'UM',v:'nr'},{k:'qta',label:'Quantità',tipo:'number',step:'any',req:true},{k:'pu',label:'Prezzo unitario €',tipo:'number',step:'any'},
+    {k:'categoria',label:'Categoria',tipo:'select',opz:[{v:'',t:'—'},...CATEGORIE.map(k=>({v:k,t:k}))],v:''}],'Aggiungi');
+  if(!v)return;c.righe.push({id:uid(),area:v.area,codice:v.codice.trim(),tipo:tipoVoce(v.codice),descrizione:v.descrizione,um:v.um,qta:num(v.qta),pu:num(v.pu),categoria:v.categoria,note:'',fonte:{file:'inserimento manuale'}});save();render()}
+
+/* ---------- Struttura ---------- */
+function vStruttura(){
+  const c=C();
+  const nodo=l=>{const sub=LIVELLI[LIVELLI.indexOf(l.livello)+1];const ff=figli(l.id);
+    const nR=l.livello==='area'?c.righe.filter(r=>r.area===l.id).length:0;
+    return`<li><div class="node"><span class="lv">${NOME_LIV[l.livello]}</span><b>${esc(l.nome)}</b>
+      ${l.livello==='area'?`<select class="wp" data-id="${l.id}" aria-label="WP dell'area"><option value="">WP da assegnare</option>${c.wps.map(w=>`<option value="${w.id}" ${w.id===l.wp?'selected':''}>${esc(w.codice+' '+w.nome)}</option>`).join('')}</select><span class="small mut">${nR} righe</span>`:''}
+      ${sub?`<button class="l add" data-id="${l.id}" data-liv="${sub}">+ ${NOME_LIV[sub].toLowerCase()}</button>`:''}
+      <button class="l ren" data-id="${l.id}">rinomina</button><button class="l del" data-id="${l.id}">elimina</button></div>
+      ${ff.length?`<ul>${ff.map(nodo).join('')}</ul>`:''}</li>`};
+  main.innerHTML=`<div class="grid2"><section>
+    <h2>Work Package</h2>
+    <table><thead><tr><th>Codice</th><th>Nome</th><th></th></tr></thead><tbody>
+    ${c.wps.map(w=>`<tr><td>${w.padre?'&nbsp;&nbsp;↳ ':''}${esc(w.codice)}</td><td>${esc(w.nome)}</td><td><button class="l wpren" data-id="${w.id}">modifica</button></td></tr>`).join('')}
+    </tbody></table>
+    <div class="row"><button class="b" id="addWp">Aggiungi WP o sotto-voce</button></div>
+    <p class="small mut">Il WP si assegna all'area: tutte le righe d'offerta di quell'area ne ereditano il WP.</p>
+  </section><section>
+    <h2>Luoghi: piano › area › stanza › sotto-zona</h2>
+    <p class="small mut">L'offerta arriva fino all'area. Stanze e sotto-zone si definiscono qui o disegnandole sul key plan, poi si allocano le quantità.</p>
+    <div class="row"><button class="b" id="addPiano">Aggiungi piano</button></div>
+    <div class="tree"><ul>${figli(null,'piano').map(nodo).join('')||'<li class="empty">Nessun piano. Importa l\'offerta o aggiungi un piano.</li>'}</ul></div>
+  </section></div>`;
+  document.getElementById('addPiano').onclick=async()=>{const v=await chiedi('Nuovo piano',[{k:'nome',label:'Nome (es. B1, GF, L1)',req:true}]);if(v&&v.nome.trim()){trovaOCrea('piano',v.nome.trim(),null);save();render()}};
+  main.querySelectorAll('.add').forEach(b=>b.onclick=async()=>{const v=await chiedi(`Nuova ${NOME_LIV[b.dataset.liv].toLowerCase()} in ${percorso(b.dataset.id)}`,[{k:'nome',label:'Nome',req:true}]);if(v&&v.nome.trim()){const n=trovaOCrea(b.dataset.liv,v.nome.trim(),b.dataset.id);if(n.livello==='area')n.wp=null;save();render()}});
+  main.querySelectorAll('.ren').forEach(b=>b.onclick=async()=>{const l=L(b.dataset.id);const v=await chiedi('Rinomina',[{k:'nome',label:'Nome',v:l.nome,req:true}]);if(v&&v.nome.trim()){l.nome=v.nome.trim();save();render()}});
+  main.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{const ids=new Set(discendenti(b.dataset.id));const nR=c.righe.filter(r=>ids.has(r.area)).length,nA=c.allocazioni.filter(a=>ids.has(a.luogo)).length;
+    if(nR)return toast(`Non eliminabile: ${nR} righe d'offerta sono in quest'area. Spostale o elimina l'importazione.`);
+    if(!await conferma('Elimina luogo',`Elimino ${esc(percorso(b.dataset.id))} con ${ids.size-1} luoghi interni${nA?` e ${nA} allocazioni`:''}?`,'Elimina'))return;
+    c.luoghi=c.luoghi.filter(l=>!ids.has(l.id));c.allocazioni=c.allocazioni.filter(a=>!ids.has(a.luogo));save();render()});
+  main.querySelectorAll('select.wp').forEach(s=>s.onchange=()=>{L(s.dataset.id).wp=s.value||null;save()});
+  document.getElementById('addWp').onclick=async()=>{const v=await chiedi('Nuovo WP',[{k:'codice',label:'Codice',req:true},{k:'nome',label:'Nome',req:true},{k:'padre',label:'Sotto-voce di',tipo:'select',opz:[{v:'',t:'— nessuno'},...c.wps.filter(w=>!w.padre).map(w=>({v:w.id,t:w.codice+' '+w.nome}))],v:''}]);
+    if(v){c.wps.push({id:uid(),codice:v.codice.trim(),nome:v.nome.trim(),padre:v.padre||null});save();render()}};
+  main.querySelectorAll('.wpren').forEach(b=>b.onclick=async()=>{const w=W(b.dataset.id);const v=await chiedi('Modifica WP',[{k:'codice',label:'Codice',v:w.codice,req:true},{k:'nome',label:'Nome',v:w.nome,req:true}]);if(v){w.codice=v.codice.trim();w.nome=v.nome.trim();save();render()}});
+}
+
+/* ---------- Key plan ---------- */
+function vKeyplan(){
+  const c=C();const piani=figli(null,'piano');
+  if(!piani.length){main.innerHTML='<p class="empty">Nessun piano: importa l\'offerta o crea i piani nella scheda Struttura.</p>';return}
+  if(!UI.kpPiano||!L(UI.kpPiano))UI.kpPiano=piani[0].id;
+  const p=L(UI.kpPiano);const aree=figli(p.id,'area');
+  const zone=c.luoghi.filter(l=>(l.livello==='stanza'||l.livello==='sottozona')&&antenato(l.id,'piano')?.id===p.id);
+  const zSel=UI.kpZona&&L(UI.kpZona);
+  main.innerHTML=`<h2>Key plan</h2>
+  <div class="row noprint">
+    <label class="f">Piano<select id="kpP">${piani.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
+    <label class="f">Immagine del key plan (PNG o JPG)<input type="file" id="kpImg" accept="image/png,image/jpeg,image/webp"></label>
+    <label class="f">Disegna come<select id="kpLiv"><option value="stanza">Stanza</option><option value="sottozona">Sotto-zona</option></select></label>
+  </div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,360px)">
+    <div>${p.keyplan?`<div class="kp" id="kp"><img src="${p.keyplan}" alt="Key plan piano ${esc(p.nome)}" draggable="false">
+      ${zone.filter(z=>z.rect).map(z=>{const q=quotaLuogo(discendenti(z.id));return`<div class="z ${zSel&&zSel.id===z.id?'on':''}" data-id="${z.id}" style="left:${z.rect.x*100}%;top:${z.rect.y*100}%;width:${z.rect.w*100}%;height:${z.rect.h*100}%;background:rgba(228,0,43,${(0.06+0.5*Math.min(1,q.ps)).toFixed(2)})" title="${esc(percorso(z.id))} · SAL spedito ${pct(q.ps)}">${esc(z.nome)}${q.off?' · '+pct(q.ps):''}</div>`}).join('')}</div>
+      <p class="small mut">Trascina sull'immagine per disegnare una ${UI.kpLivello==='stanza'?'stanza':'sotto-zona'}; clicca una zona per vederne le voci. Il colore si intensifica con il SAL spedito.</p>`
+      :`<p class="empty">Carica l'immagine del key plan del piano ${esc(p.nome)} (esporta la tavola PDF in PNG o JPG). Le zone si disegnano trascinando sull'immagine.</p>`}</div>
+    <aside>${zSel?zonaPanel(zSel):`<h3>Zone del piano ${esc(p.nome)}</h3>${zone.length?`<table><tbody>${zone.map(z=>{const q=quotaLuogo(discendenti(z.id));return`<tr><td><button class="l zs" data-id="${z.id}">${esc(percorso(z.id).split(' › ').slice(1).join(' › '))}</button>${z.rect?'':' <span class="tag">non disegnata</span>'}</td><td class="n">${q.off?pct(q.ps):'–'}</td></tr>`}).join('')}</tbody></table>`:'<p class="small mut">Nessuna stanza o sotto-zona su questo piano.</p>'}
+      <p class="small mut">Aree del piano: ${aree.map(a=>esc(a.nome)).join(', ')||'nessuna'}</p>`}</aside>
+  </div>`;
+  document.getElementById('kpP').onchange=e=>{UI.kpPiano=e.target.value;UI.kpZona=null;vKeyplan()};
+  const lv=document.getElementById('kpLiv');lv.value=UI.kpLivello;lv.onchange=()=>{UI.kpLivello=lv.value;vKeyplan()};
+  document.getElementById('kpImg').onchange=e=>{const file=e.target.files[0];if(!file)return;const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const max=2400,k=Math.min(1,max/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);p.keyplan=cv.toDataURL('image/jpeg',.85);save();vKeyplan()};img.src=fr.result};fr.readAsDataURL(file)};
+  main.querySelectorAll('.zs').forEach(b=>b.onclick=()=>{UI.kpZona=b.dataset.id;vKeyplan()});
+  const back=document.getElementById('zBack');if(back)back.onclick=()=>{UI.kpZona=null;vKeyplan()};
+  const rd=document.getElementById('zRedraw');if(rd)rd.onclick=()=>{zSel.rect=null;save();toast('Ridisegna la zona trascinando sull\'immagine');UI.ridisegna=zSel.id;vKeyplan()};
+  const kp=document.getElementById('kp');if(!kp)return;
+  kp.querySelectorAll('.z').forEach(z=>z.onpointerdown=e=>{e.stopPropagation();UI.kpZona=z.dataset.id;vKeyplan()});
+  let st=null,dr=null;
+  const pos=e=>{const b=kp.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),y:Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))}};
+  kp.onpointerdown=e=>{st=pos(e);dr=document.createElement('div');dr.className='draft';kp.appendChild(dr);kp.setPointerCapture(e.pointerId)};
+  kp.onpointermove=e=>{if(!st)return;const q=pos(e);Object.assign(dr.style,{left:Math.min(st.x,q.x)*100+'%',top:Math.min(st.y,q.y)*100+'%',width:Math.abs(q.x-st.x)*100+'%',height:Math.abs(q.y-st.y)*100+'%'})};
+  kp.onpointerup=async e=>{if(!st)return;const q=pos(e);const rect={x:Math.min(st.x,q.x),y:Math.min(st.y,q.y),w:Math.abs(q.x-st.x),h:Math.abs(q.y-st.y)};st=null;
+    if(rect.w<.01||rect.h<.01){dr.remove();return}
+    if(UI.ridisegna&&L(UI.ridisegna)){L(UI.ridisegna).rect=rect;UI.kpZona=UI.ridisegna;UI.ridisegna=null;save();return vKeyplan()}
+    const liv=UI.kpLivello;
+    const padri=liv==='stanza'?aree:zone.filter(z=>z.livello==='stanza');
+    if(!padri.length){dr.remove();return toast(liv==='stanza'?'Questo piano non ha aree: creane una in Struttura':'Disegna prima una stanza')}
+    const senza=c.luoghi.filter(l=>l.livello===liv&&!l.rect&&padri.some(pp=>pp.id===l.padre));
+    const v=await chiedi(`Nuova ${NOME_LIV[liv].toLowerCase()}`,[
+      {k:'esist',label:`Usa una ${NOME_LIV[liv].toLowerCase()} già creata ma non disegnata`,tipo:'select',opz:[{v:'',t:'— no, creane una nuova'},...senza.map(s=>({v:s.id,t:percorso(s.id)}))],v:''},
+      {k:'padre',label:liv==='stanza'?'Area':'Stanza',tipo:'select',opz:padri.map(pp=>({v:pp.id,t:percorso(pp.id)})),v:padri[0].id},
+      {k:'nome',label:'Nome (es. codice stanza da key plan)'}],'Salva');
+    dr.remove();if(!v)return;
+    if(v.esist){L(v.esist).rect=rect;UI.kpZona=v.esist}
+    else{if(!v.nome.trim())return toast('Serve un nome');const n=trovaOCrea(liv,v.nome.trim(),v.padre);n.rect=rect;UI.kpZona=n.id}
+    save();vKeyplan()};
+}
+function zonaPanel(z){
+  const c=C();const ids=new Set(discendenti(z.id));const q=quotaLuogo([...ids]);
+  const al=c.allocazioni.filter(a=>ids.has(a.luogo));
+  return`<button class="l" id="zBack">← tutte le zone</button><h3>${esc(percorso(z.id))}</h3>
+  <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><b>${pct(q.ps)}</b><span>SAL spedito (quota)</span></div><div class="kpi"><b>${eurK(q.off)}</b><span>Valore allocato</span></div></div>
+  ${al.length?`<table><thead><tr><th>Codice</th><th class="n">Q.tà</th><th class="n">Sped.</th></tr></thead><tbody>${al.map(a=>{const r=c.righe.find(x=>x.id===a.riga);if(!r)return'';const s=statoRiga(r);return`<tr><td>${esc(r.codice)} <span class="small mut">${esc(r.um)}</span>${r.categoria?`<br><span class="small mut">${esc(r.categoria)}</span>`:''}</td><td class="n">${qf(a.qta)}</td><td class="n">${pct(s.pq)}</td></tr>`}).join('')}</tbody></table>`:'<p class="small mut">Nessuna voce allocata. Allocale dalla scheda Perimetro (“+ alloca”).</p>'}
+  <p class="small mut">Il SAL di zona è una stima pro-quota: le spedizioni sono registrate sulla riga d'offerta, non sulla stanza.</p>
+  <div class="row"><button class="b" id="zRedraw">Ridisegna sul key plan</button></div>`}
+
+/* ---------- Spedizioni ---------- */
+function vSpedizioni(){
+  const c=C();const sp=[...c.spedizioni].sort((a,b)=>(a.numero||0)-(b.numero||0));
+  const s=UI.spedSel&&c.spedizioni.find(x=>x.id===UI.spedSel);
+  main.innerHTML=`<h2>Spedizioni in cantiere</h2>
+  <div class="row noprint"><button class="b p" id="nuovaSped">Nuova spedizione</button><label class="f">Importa packing list / DDT (Excel o CSV)<input type="file" id="plFile" accept=".xlsx,.xls,.xlsm,.csv"></label></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,420px) minmax(0,1fr)">
+  <div class="scroll"><table><thead><tr><th>Sped.</th><th>Data</th><th>DDT / packing</th><th class="n">Righe</th><th class="n">Valore €</th></tr></thead><tbody>
+  ${sp.map(x=>{const rr=c.righeSped.filter(r=>r.sped===x.id);const v=rr.reduce((a,b)=>a+(b.valore||0),0);const daOff=rr.some(r=>r.fonte?.tipo==='offerta');
+    return`<tr class="${s&&s.id===x.id?'sel':''}"><td><button class="l ss" data-id="${x.id}">${String(x.numero).padStart(2,'0')}</button></td><td>${esc(dataIt(x.data))||`<span class="tag r">${esc(x.dataTesto||'senza data')}</span>`}</td><td class="small">${esc([x.ddt,x.packing].filter(Boolean).join(' · '))}${x.altraOfferta?'<span class="tag">vedi altra offerta</span>':''}${daOff?' <span class="tag">da colonne offerta</span>':''}</td><td class="n">${rr.length}</td><td class="n">${qf(v)}</td></tr>`}).join('')}
+  </tbody></table>${!sp.length?'<p class="empty">Nessuna spedizione.</p>':''}</div>
+  <div>${s?spedPanel(s):'<p class="small mut">Seleziona una spedizione per vederne o modificarne le righe.</p>'}</div></div>`;
+  main.querySelectorAll('.ss').forEach(b=>b.onclick=()=>{UI.spedSel=b.dataset.id;vSpedizioni()});
+  document.getElementById('nuovaSped').onclick=async()=>{const n=Math.max(0,...c.spedizioni.map(x=>x.numero||0))+1;
+    const v=await chiedi('Nuova spedizione',[{k:'numero',label:'Numero',tipo:'number',v:n,req:true},{k:'data',label:'Data',tipo:'date',v:oggi()},{k:'ddt',label:'DDT n.'},{k:'packing',label:'Packing list'},{k:'note',label:'Note'}],'Crea');
+    if(!v)return;const o={id:uid(),numero:+v.numero,data:v.data,ddt:v.ddt,packing:v.packing,note:v.note};c.spedizioni.push(o);UI.spedSel=o.id;save();vSpedizioni()};
+  document.getElementById('plFile').onchange=e=>{const f=e.target.files[0];if(f)importaPacking(f)};
+  if(s)bindSped(s);
+}
+function spedPanel(s){const c=C();const rr=c.righeSped.filter(r=>r.sped===s.id);
+  return`<h3>Spedizione ${String(s.numero).padStart(2,'0')} ${s.data?'· '+dataIt(s.data):''}</h3>
+  ${s.etichetta?`<p class="small mut">Intestazione nel file: “${esc(s.etichetta)}”</p>`:''}
+  <div class="row"><button class="b" id="spEdit">Modifica dati</button><button class="b" id="spAdd">Aggiungi riga</button><button class="b r" id="spDel">Elimina spedizione</button></div>
+  <div class="scroll"><table><thead><tr><th>Codice</th><th>Area</th><th class="n">Q.tà</th><th>Modo</th><th class="n">Valore €</th><th></th></tr></thead><tbody>
+  ${rr.map(x=>{const r=c.righe.find(y=>y.id===x.riga);return`<tr><td><b>${esc(r?.codice||'?')}</b> <span class="small mut">${esc(r?.um||'')}</span></td><td class="small">${esc(r?L(r.area)?.nome:'')}</td><td class="n">${x.modo==='acconto'?'–':qf(x.qta)}</td>
+    <td class="small">${x.modo==='acconto'?'<span class="tag">acconto €</span>':x.modo==='quota'?`<span class="tag">quota ${nf0.format((x.perc||0)*100)}%</span>`:'100%'}${x.anomalia?`<br><span class="tag r">${esc(x.anomalia)}</span>`:''}<br><span class="small mut">${x.fonte?.tipo==='offerta'?'da offerta (a confronto)':x.fonte?.tipo==='packing'?'packing list / DDT':'manuale'}</span></td>
+    <td class="n">${qf(x.valore)}</td><td><button class="l rsdel" data-id="${x.id}" aria-label="Elimina riga">×</button></td></tr>`}).join('')}
+  </tbody></table>${!rr.length?'<p class="empty">Nessuna riga.</p>':''}</div>`}
+function bindSped(s){const c=C();
+  document.getElementById('spEdit').onclick=async()=>{const v=await chiedi('Dati spedizione',[{k:'numero',label:'Numero',tipo:'number',v:s.numero},{k:'data',label:'Data',tipo:'date',v:s.data||''},{k:'ddt',label:'DDT n.',v:s.ddt},{k:'packing',label:'Packing list',v:s.packing},{k:'note',label:'Note',v:s.note}]);if(v){Object.assign(s,{numero:+v.numero,data:v.data,ddt:v.ddt,packing:v.packing,note:v.note});save();vSpedizioni()}};
+  document.getElementById('spDel').onclick=async()=>{if(await conferma('Elimina spedizione','Elimino la spedizione e tutte le sue righe?','Elimina')){c.spedizioni=c.spedizioni.filter(x=>x!==s);c.righeSped=c.righeSped.filter(x=>x.sped!==s.id);UI.spedSel=null;save();vSpedizioni()}};
+  main.querySelectorAll('.rsdel').forEach(b=>b.onclick=()=>{c.righeSped=c.righeSped.filter(x=>x.id!==b.dataset.id);save();vSpedizioni()});
+  document.getElementById('spAdd').onclick=async()=>{
+    const v=await chiedi('Riga spedita',[{k:'riga',label:'Riga d\'offerta',tipo:'select',opz:c.righe.map(r=>({v:r.id,t:`${r.codice} · ${L(r.area)?.nome||''} · ${qf(r.qta)} ${r.um}`})),v:c.righe[0]?.id},
+      {k:'modo',label:'Maturazione',tipo:'select',opz:[{v:'pieno',t:'Quantità × PU (100%)'},{v:'quota',t:'Quantità × PU × percentuale'},{v:'acconto',t:'Acconto in euro'}],v:'pieno'},
+      {k:'qta',label:'Quantità spedita',tipo:'number',step:'any'},{k:'perc',label:'Percentuale (solo quota, es. 40)',tipo:'number',step:'any'},{k:'valore',label:'Importo € (solo acconto)',tipo:'number',step:'any'}],'Aggiungi');
+    if(!v)return;const r=c.righe.find(x=>x.id===v.riga);const q=num(v.qta)||0;let valore,perc=null;
+    if(v.modo==='acconto'){valore=num(v.valore)||0}else if(v.modo==='quota'){perc=(num(v.perc)||0)/100;valore=q*(r.pu||0)*perc}else valore=q*(r.pu||0);
+    c.righeSped.push({id:uid(),sped:s.id,riga:r.id,qta:v.modo==='acconto'?null:q,modo:v.modo,perc,valore,fonte:{tipo:'manuale'}});save();vSpedizioni()}}
+
+/* import packing list: mappatura colonne scelta dall'utente */
+async function importaPacking(file){
+  const c=C();const wb=/\.csv$/i.test(file.name)?XLSX.read((await file.text()).replace(/^\ufeff/,''),{type:'string',raw:true}):XLSX.read(await file.arrayBuffer(),{type:'array'});
+  const ws=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  const hi=rows.findIndex(r=>r.filter(v=>v!=null&&v!=='').length>=2);if(hi<0)return toast('File vuoto');
+  const H=rows[hi].map(h=>String(h??'').trim().toLowerCase());
+  if(['spedizione','codice','qta_um','stato'].every(k=>H.includes(k)))return importaNormalizzato(file,rows.slice(hi+1),H);
+  const head=rows[hi].map((h,i)=>({v:String(i),t:`${XLSX.utils.encode_col(i)} · ${h??''}`}));
+  const guess=re=>String(Math.max(0,rows[hi].findIndex(h=>re.test(String(h||'')))));
+  const v=await chiedi(`Importa ${file.name}`,[
+    {k:'codice',label:'Colonna codice articolo',tipo:'select',opz:head,v:guess(/cod|rif|item|art/i)},
+    {k:'qta',label:'Colonna quantità',tipo:'select',opz:head,v:guess(/q.?t|quant|qty/i)},
+    {k:'area',label:'Colonna area/zona (facoltativa)',tipo:'select',opz:[{v:'',t:'— nessuna'},...head],v:''},
+    {k:'numero',label:'Numero spedizione',tipo:'number',v:Math.max(0,...c.spedizioni.map(x=>x.numero||0))+1,req:true},
+    {k:'data',label:'Data',tipo:'date',v:oggi()},{k:'ddt',label:'DDT n.'}],'Importa',
+    `Riga di intestazione rilevata: ${hi+1}. Le righe vengono abbinate per codice; se un codice esiste in più aree serve la colonna area, altrimenti resta da abbinare.`);
+  if(!v)return;
+  const prima=c.righeSped.length;c.righeSped=c.righeSped.filter(x=>!(x.fonte?.tipo==='packing'&&x.fonte?.file===file.name));const sostituite=prima-c.righeSped.length;
+  let sp=c.spedizioni.find(x=>x.numero===+v.numero);const nuova=!sp;if(!sp)sp={id:uid(),numero:+v.numero};Object.assign(sp,{data:v.data||sp.data,ddt:v.ddt||sp.ddt,packing:file.name});const nonAbb=[];let ok=0;
+  rows.slice(hi+1).forEach((r,i)=>{const cod=String(r[+v.codice]??'').trim();const q=num(r[+v.qta]);if(!cod||q==null)return;
+    let cand=c.righe.filter(x=>x.codice.toUpperCase()===cod.toUpperCase());
+    if(cand.length>1&&v.area!==''){const a=String(r[+v.area]??'').toLowerCase();cand=cand.filter(x=>percorso(x.area).toLowerCase().includes(a))}
+    if(cand.length===1){c.righeSped.push({id:uid(),sped:sp.id,riga:cand[0].id,qta:q,modo:'pieno',valore:q*(cand[0].pu||0),fonte:{tipo:'packing',file:file.name,riga:hi+2+i}});ok++}
+    else nonAbb.push(`riga ${hi+2+i}: ${cod} (${cand.length?'più aree possibili':'codice non in offerta'})`)});
+  if(nuova)c.spedizioni.push(sp);UI.spedSel=sp.id;save();vSpedizioni();
+  if(sostituite)toast(`File già importato: sostituite ${sostituite} righe precedenti`);
+  if(nonAbb.length)chiedi('Righe non abbinate',[],'Ho capito',`${ok} righe importate. ${nonAbb.length} da abbinare a mano (aggiungi riga nella spedizione):<br>${nonAbb.slice(0,40).map(esc).join('<br>')}${nonAbb.length>40?'<br>…':''}`);
+  else toast(`${ok} righe importate nella spedizione ${sp.numero}`)}
+
+
+/* CSV normalizzato del modulo spedizioni-sal: spedizione;data;...;codice;...;um;qta_um;riga_offerta;sezione_offerta;stato;note;origine */
+async function importaNormalizzato(file,rows,H){
+  const c=C();const g=k=>H.indexOf(k);const ix={sp:g('spedizione'),data:g('data'),cod:g('codice'),um:g('um'),q:g('qta_um'),ro:g('riga_offerta'),so:g('sezione_offerta'),st:g('stato'),or:g('origine')};
+  const righe=rows.filter(r=>r&&r[ix.cod]!=null);
+  const stati={};righe.forEach(r=>{const k=String(r[ix.st]??'').trim()||'(vuoto)';stati[k]=(stati[k]||0)+1});
+  const v=await chiedi(`Importa ${file.name}`,[],'Importa',`File righe spedite normalizzato: ${righe.length} righe. Stato: ${Object.entries(stati).map(([k,n])=>esc(k)+' '+n).join(', ')}.<br>Entrano nel SAL solo le righe <b>riconciliata</b>, abbinate alla riga d'offerta per sezione e codice (e numero di riga Excel, se coincide). Le altre vengono elencate.`);
+  if(!v)return;
+  const prima=c.righeSped.length;c.righeSped=c.righeSped.filter(x=>!(x.fonte?.tipo==='packing'&&x.fonte?.file===file.name));const sostituite=prima-c.righeSped.length;
+  const spMap=new Map();const scarti=[];let ok=0;
+  righe.forEach((r,i)=>{const n=i+2;const stato=String(r[ix.st]??'').trim().toLowerCase();const cod=String(r[ix.cod]).trim();
+    if(stato!=='riconciliata'){scarti.push(`riga ${n}: ${cod} — ${stato||'senza stato'}`);return}
+    const q=num(r[ix.q]);if(q==null){scarti.push(`riga ${n}: ${cod} — quantità mancante`);return}
+    const sez=ix.so>=0?String(r[ix.so]??'').trim().toLowerCase():'';const ro=ix.ro>=0?num(r[ix.ro]):null;
+    let cand=c.righe.filter(x=>x.codice.toUpperCase()===cod.toUpperCase());
+    if(sez)cand=cand.filter(x=>(x.fonte?.sezione||'').toLowerCase()===sez||percorso(x.area).toLowerCase().includes(sez.split(' - ')[0]));
+    if(cand.length>1&&ro!=null){const k=cand.filter(x=>x.fonte?.riga===ro);if(k.length===1)cand=k}
+    if(cand.length!==1){scarti.push(`riga ${n}: ${cod}${sez?' ('+sez+')':''} — ${cand.length?'più righe d\'offerta possibili':'non trovata in offerta'}`);return}
+    const um=ix.um>=0?String(r[ix.um]??'').trim():'';if(um&&cand[0].um&&um.toLowerCase()!==cand[0].um.toLowerCase())scarti.push(`riga ${n}: ${cod} — UM ${um} diversa da offerta ${cand[0].um} (importata comunque)`);
+    const ns=num(r[ix.sp]);const key=ns??'?';
+    if(!spMap.has(key)){let o=c.spedizioni.find(x=>x.numero===ns);if(!o){o={id:uid(),numero:ns,data:''};c.spedizioni.push(o)}const d=String(r[ix.data]??'').trim();if(!o.data&&/^\d{4}-\d\d-\d\d$/.test(d))o.data=d;o.packing=o.packing||file.name;spMap.set(key,o)}
+    c.righeSped.push({id:uid(),sped:spMap.get(key).id,riga:cand[0].id,qta:q,modo:'pieno',valore:q*(cand[0].pu||0),fonte:{tipo:'packing',file:file.name,riga:n,origine:ix.or>=0?String(r[ix.or]??''):''}});ok++});
+  save();vSpedizioni();
+  chiedi('Importazione completata',[],'Chiudi',`${ok} righe importate in ${spMap.size} spedizioni.${sostituite?` Il file era già stato importato: ${sostituite} righe precedenti sostituite, nessun doppio conteggio.`:''}${scarti.length?`<br><br><b>${scarti.length} righe non importate o da verificare:</b><br>${scarti.slice(0,50).map(esc).join('<br>')}${scarti.length>50?'<br>…':''}`:''}`)}
+/* ---------- Importa offerta Excel ---------- */
+function parseOfferta(wb,nomeFile){
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  const out={file:nomeFile,foglio:wb.SheetNames[0],sezioni:[],righe:[],sped:[],avvisi:[],intestazione:{}};
+  rows.slice(0,8).forEach(r=>{for(let i=0;i<r.length-1;i++){const k=String(r[i]??'').trim();if(/^(Cliente|Offerta nr\.|Progetto|Indirizzo|Data):?$/i.test(k)&&r[i+1]!=null)out.intestazione[k.replace(/[:.]/g,'').trim()]=r[i+1]}});
+  // colonne spedizione: intestazioni "Sped NN - ..." nella prima riga che le contiene
+  const hRow=rows.findIndex(r=>r&&r.some(v=>/^Sped\s*\d+/i.test(String(v||''))));
+  if(hRow>=0)rows[hRow].forEach((v,i)=>{const m=/^Sped\s*(\d+)\s*-\s*(.*)$/i.exec(String(v||''));if(!m)return;
+    const lab=m[2].trim();const d=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(lab);
+    out.sped.push({col:i,numero:+m[1],etichetta:String(v).trim(),data:d?`${d[3]}-${d[2]}-${d[1]}`:'',dataTesto:d?'':lab,altraOfferta:/ALTRA OFF/i.test(lab)})});
+  else out.avvisi.push('Nessuna colonna “Sped NN” trovata: importate solo le righe d\'offerta.');
+  if(out.sped.some(s=>!s.data&&!s.altraOfferta))out.avvisi.push('Spedizioni senza data completa: '+out.sped.filter(s=>!s.data&&!s.altraOfferta).map(s=>s.etichetta).join(', '));
+  let sez=null;
+  for(let i=0;i<rows.length;i++){const r=rows[i]||[];const a=r[0];
+    if(typeof a==='string'){const t=a.trim();
+      if(/^SERVICES/i.test(t))break;
+      if(/^TOTAL/i.test(t)){sez=null;continue}
+      const m=/^(.*?)\s*-\s*PIANO\s+(.+)$/i.exec(t);
+      if(m){sez={nome:t,area:m[1].trim(),piano:m[2].trim(),riga:i+1,n:0,totFile:null};out.sezioni.push(sez);continue}
+      if(t&&!/^ITEM$/i.test(t)&&r.slice(1,8).every(v=>v==null)){out.avvisi.push(`Riga ${i+1}: sezione “${t}” senza piano riconoscibile, saltata.`);sez={salta:true,nome:t};continue}}
+    if(typeof a==='number'&&r[1]!=null){
+      if(!sez||sez.salta){if(sez&&!sez.salta)continue;continue}
+      const cod=String(r[1]).trim();const qta=num(r[4]),pu=num(r[5]);
+      const desc=String(r[2]??'').replace(/_x000D_/g,'').replace(/^Description:\s*/i,'').trim();
+      const riga={key:`${sez.nome}|${a}|${cod}`,sezione:sez.nome,area:sez.area,piano:sez.piano,item:a,codice:cod,descrizione:desc,um:String(r[3]??'').trim(),qta,pu,note:String(r[7]??'').trim(),rigaFile:i+1,sped:[]};
+      if(qta==null||pu==null)out.avvisi.push(`Riga ${i+1} (${cod}): quantità o prezzo mancante.`);
+      const tot=num(r[6]);if(tot!=null&&qta!=null&&pu!=null&&Math.abs(tot-qta*pu)>0.05)out.avvisi.push(`Riga ${i+1} (${cod}): totale nel file ${nf2.format(tot)} diverso da Q.tà × PU ${nf2.format(qta*pu)}.`);
+      out.sped.forEach(s=>{const qv=r[s.col],vv=num(r[s.col+1]);
+        if(qv==null||qv===0||qv==='')return;
+        if(typeof qv==='string'&&qv.trim().toUpperCase()==='X'){
+          const rs={numero:s.numero,modo:'acconto',qta:null,valore:vv||0};
+          if(!vv)rs.anomalia='acconto senza importo';else if(vv<100)rs.anomalia='importo acconto molto basso, verificare';
+          riga.sped.push(rs);return}
+        const q=num(qv);if(q==null){out.avvisi.push(`Riga ${i+1} (${cod}), ${s.etichetta}: valore “${qv}” non riconosciuto.`);return}
+        const pieno=q*(pu||0);const rs={numero:s.numero,qta:q,valore:vv??pieno,modo:'pieno'};
+        if(vv!=null&&pieno&&Math.abs(vv-pieno)>0.05){const k=vv/pieno;
+          if(Math.abs(k-0.4)<0.001||Math.abs(k-0.6)<0.001){rs.modo='quota';rs.perc=Math.round(k*100)/100}
+          else{rs.modo='quota';rs.perc=k;rs.anomalia=`valore non pari a 100/60/40% (${nf0.format(k*100)}%)`}}
+        riga.sped.push(rs)});
+      sez.n++;out.righe.push(riga)}}
+  out.righe.forEach(r=>{const sq=r.sped.filter(s=>s.modo!=='acconto').reduce((a,b)=>a+b.qta,0);if(sq>(r.qta||0)+1e-6)out.avvisi.push(`Riga ${r.rigaFile} (${r.codice}): spedito ${nf2.format(sq)} oltre la quantità d'offerta ${nf2.format(r.qta)} (quote 40/60 sulla stessa quantità: verificare).`)});
+  return out}
+
+async function importaOfferta(file){
+  const c=C();let p;
+  try{const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellFormula:false,cellHTML:false,bookVBA:false});p=parseOfferta(wb,file.name)}
+  catch(e){return toast('File non leggibile: '+e.message)}
+  if(!p.righe.length)return toast('Nessuna riga d\'offerta riconosciuta nel file');
+  const giaImp=c.righe.some(r=>r.fonte?.file===file.name);
+  const nSp=new Set(p.righe.flatMap(r=>r.sped.map(s=>s.numero))).size;
+  const testo=`<b>${p.righe.length}</b> righe in <b>${p.sezioni.length}</b> sezioni (${p.sezioni.map(s=>esc(s.area)+' · '+esc(s.piano)).join('; ')}).<br>
+    Spedizioni con quantità in questo file: <b>${nSp}</b> su ${p.sped.length} colonne.<br>${giaImp?'<b>Il file è già stato importato: le righe verranno aggiornate mantenendo allocazioni e categorie.</b><br>':''}
+    ${p.avvisi.length?`<div class="warn"><b>Da verificare (${p.avvisi.length})</b><ul>${p.avvisi.slice(0,25).map(a=>`<li>${esc(a)}</li>`).join('')}${p.avvisi.length>25?'<li>…</li>':''}</ul></div>`:''}
+    <span class="small">La colonna TOTALE FATTURATO del file è calcolata da una macro che somma le celle per colore: non viene letta. I valori delle colonne Sped vengono mostrati come “maturato in offerta”, a confronto; il SAL spedito si misura sulle packing list / DDT.</span>`;
+  const v=await chiedi('Importa offerta',[{k:'wp',label:'Work Package delle aree importate',tipo:'select',opz:[{v:'',t:'— da assegnare dopo'},...c.wps.map(w=>({v:w.id,t:w.codice+' '+w.nome}))],v:c.wps.find(w=>/FOH/i.test(w.nome)&&/FOH/i.test(file.name))?.id||''}],'Importa',testo);
+  if(!v)return;
+  // mantieni categorie e allocazioni per chiave
+  const vecchie=new Map(c.righe.filter(r=>r.fonte?.file===file.name).map(r=>[r.fonte.key,r]));
+  const nuoveIds=new Set();
+  p.righe.forEach(x=>{const piano=trovaOCrea('piano',x.piano,null);const area=trovaOCrea('area',x.area,piano.id);if(v.wp&&!area.wp)area.wp=v.wp;
+    let r=vecchie.get(x.key);
+    if(r){Object.assign(r,{area:area.id,codice:x.codice,descrizione:x.descrizione,um:x.um,qta:x.qta,pu:x.pu,note:x.note});r.fonte.riga=x.rigaFile;vecchie.delete(x.key)}
+    else{r={id:uid(),area:area.id,codice:x.codice,tipo:tipoVoce(x.codice),descrizione:x.descrizione,um:x.um,qta:x.qta,pu:x.pu,note:x.note,categoria:'',fonte:{file:file.name,key:x.key,sezione:x.sezione,riga:x.rigaFile}};c.righe.push(r)}
+    nuoveIds.add(r.id);x.id=r.id});
+  const rimosse=[...vecchie.values()];
+  if(rimosse.length){const ids=new Set(rimosse.map(r=>r.id));c.righe=c.righe.filter(r=>!ids.has(r.id));c.allocazioni=c.allocazioni.filter(a=>!ids.has(a.riga));c.righeSped=c.righeSped.filter(a=>!ids.has(a.riga))}
+  // spedizioni: sostituisci le righe spedite provenienti da questo file
+  c.righeSped=c.righeSped.filter(rs=>!(rs.fonte?.tipo==='offerta'&&rs.fonte?.file===file.name));
+  p.sped.forEach(s=>{const has=p.righe.some(r=>r.sped.some(x=>x.numero===s.numero));
+    let o=c.spedizioni.find(x=>x.numero===s.numero);
+    if(!o&&!has)return;
+    if(!o){o={id:uid(),numero:s.numero,data:s.data,dataTesto:s.dataTesto,etichetta:s.etichetta,altraOfferta:s.altraOfferta};c.spedizioni.push(o)}
+    else if(!o.data&&s.data)o.data=s.data;
+    s.id=o.id});
+  p.righe.forEach(x=>x.sped.forEach(rs=>{const s=p.sped.find(y=>y.numero===rs.numero);c.righeSped.push({id:uid(),sped:s.id,riga:x.id,qta:rs.qta,modo:rs.modo,perc:rs.perc??null,valore:rs.valore,anomalia:rs.anomalia||'',fonte:{tipo:'offerta',file:file.name,riga:x.rigaFile}})}));
+  c.importazioni.push({file:file.name,quando:new Date().toISOString(),righe:p.righe.length,rimosse:rimosse.length,avvisi:p.avvisi,intestazione:p.intestazione});
+  save();UI.tab='sal';render();toast(`Importate ${p.righe.length} righe${rimosse.length?`, ${rimosse.length} rimosse perché non più nel file`:''}`)}
+
+/* ---------- Importa e salva ---------- */
+function vDati(){
+  const c=C();
+  main.innerHTML=`<h2>Importa e salva</h2>
+  <section><h3>Offerta Excel (.xlsx, .xlsm)</h3>
+  <p class="small">Il file viene letto nel browser senza eseguire macro. Si aspetta il formato dell'offerta GILI: sezioni “AREA - PIANO X”, colonne ITEM, RIF. CODICE, DESCRIZIONE, UM, Q.TÀ, PREZZO UNITARIO, TOTALE, NOTE e, se presenti, le coppie di colonne “Sped NN” (Qty Item / VENDUTO TOTALE).</p>
+  <div class="row"><label class="f">Scegli il file<input type="file" id="offFile" accept=".xlsx,.xlsm,.xls"></label></div>
+  ${c.importazioni.length?`<table><thead><tr><th>File</th><th>Quando</th><th class="n">Righe</th><th class="n">Avvisi</th></tr></thead><tbody>${c.importazioni.map((x,i)=>`<tr><td>${esc(x.file)}</td><td>${esc(new Date(x.quando).toLocaleString('it-IT'))}</td><td class="n">${x.righe}</td><td class="n">${x.avvisi.length?`<button class="l avv" data-i="${i}">${x.avvisi.length}</button>`:'0'}</td></tr>`).join('')}</tbody></table>`:''}
+  </section>
+  <section style="margin-top:28px"><h3>Salvataggio</h3>
+  <p class="small">I dati restano in questo browser (salvataggio automatico${persistOK?'':' <b class="tag r">non riuscito</b>'}). Per condividerli, cambiare computer o tenerne copia, esporta il file JSON e reimportalo quando serve.</p>
+  <div class="row"><button class="b p" id="expJson">Esporta commessa (JSON)</button><label class="f">Importa commessa (JSON)<input type="file" id="impJson" accept=".json,application/json"></label><button class="b r" id="delComm">Elimina questa commessa</button></div>
+  </section>
+  <section style="margin-top:28px"><h3>Dati della commessa</h3><div class="row"><button class="b" id="editComm">Modifica codice, nome, cliente</button></div></section>`;
+  document.getElementById('offFile').onchange=e=>{const f=e.target.files[0];if(f)importaOfferta(f)};
+  main.querySelectorAll('.avv').forEach(b=>b.onclick=()=>chiedi('Avvisi di importazione',[],'Chiudi',c.importazioni[+b.dataset.i].avvisi.map(esc).join('<br>')));
+  document.getElementById('expJson').onclick=()=>download(`Perimetro_${c.codice}_${oggi()}.json`,JSON.stringify({formato:'perimetro-commessa',versione:1,commessa:c},null,1),'application/json');
+  document.getElementById('impJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const cc=j.commessa;if(j.formato!=='perimetro-commessa'||!cc)throw new Error('formato non riconosciuto');
+    const es=DB.commesse.find(x=>x.id===cc.id);if(es&&!await conferma('Sostituire?',`La commessa ${esc(cc.codice)} esiste già in questo browser. La sostituisco con quella del file?`,'Sostituisci'))return;
+    DB.commesse=DB.commesse.filter(x=>x.id!==cc.id);DB.commesse.push(cc);DB.attiva=cc.id;save();render();toast('Commessa importata')}catch(err){toast('File non valido: '+err.message)}};
+  document.getElementById('delComm').onclick=async()=>{if(await conferma('Elimina commessa',`Elimino ${esc(c.codice)} ${esc(c.nome)} da questo browser? Esporta prima il JSON se ti serve.`,'Elimina')){DB.commesse=DB.commesse.filter(x=>x!==c);DB.attiva=DB.commesse[0]?.id||null;save();render()}};
+  document.getElementById('editComm').onclick=async()=>{const v=await chiedi('Commessa',[{k:'codice',label:'Codice',v:c.codice},{k:'nome',label:'Nome',v:c.nome},{k:'cliente',label:'Cliente',v:c.cliente},{k:'tipo',label:'Tipo',v:c.tipo}]);if(v){Object.assign(c,v);save();render()}};
+}
+
+/* ================== avvio ================== */
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.tab=b.dataset.t;render()};
+document.getElementById('selCommessa').onchange=e=>{DB.attiva=e.target.value;UI.sel.clear();UI.filtri={};UI.kpPiano=null;UI.kpZona=null;UI.spedSel=null;save();render()};
+document.getElementById('btnNuovaCommessa').onclick=async()=>{const v=await chiedi('Nuova commessa',[{k:'codice',label:'Codice (2514RW crea i WP della commessa Rosewood)',req:true},{k:'nome',label:'Nome',req:true},{k:'cliente',label:'Cliente'},{k:'tipo',label:'Tipo',tipo:'select',opz:[{v:'Hotel',t:'Hotel'},{v:'Villa privata',t:'Villa privata'},{v:'Retail',t:'Retail'}],v:'Hotel'}],'Crea');
+  if(v){nuovaCommessa(v.codice.trim(),v.nome.trim(),v.cliente.trim(),v.tipo);UI.tab='dati';render()}};
+window.PC={parseOfferta,get DB(){return DB}};
+(async()=>{try{const d=await idb.get('db');if(d&&d.commesse)DB=d}catch(e){persistOK=false}
+  if(!DB.commesse.length)nuovaCommessa('2514RW','Hotel Rosewood Roma','GILI Creations Srl','Hotel');
+  if(!DB.attiva||!C())DB.attiva=DB.commesse[0].id;
+  render()})();
+}
+</script>
+</body>
+</html>
