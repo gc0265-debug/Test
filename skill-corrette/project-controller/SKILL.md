@@ -67,8 +67,10 @@ L'avanzamento segue una gerarchia a due livelli:
     └── (aree definite dall'utente: piani, locali, camere)
 ```
 
-Per 2514RW i WP sono sempre questi cinque, con questi nomi; nuovi WP (per
-esempio una Variante Room) si aggiungono solo quando l'utente li comunica. Le
+Per 2514RW i WP sono sempre questi cinque, con questi nomi. Il WP5 20 ROOM
+ha una commessa propria, 2666RW: indicala quando il dato riguarda il WP5. Nelle
+fonti compare anche come «Variante Room»: è lo stesso WP e si scrive sempre
+WP5 20 ROOM. Nuovi WP si aggiungono solo quando l'utente li comunica. Le
 aree sotto ogni WP le definisce l'utente. Per altre commesse, WP e aree li
 definisce l'utente.
 
